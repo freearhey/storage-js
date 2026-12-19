@@ -20,14 +20,14 @@ export class Storage {
   }
 
   async createDir(dir: string): Promise<void> {
-    const absFilepath = this._getAbsFilepath(dir)
+    const absFilepath = this.getAbsFilepath(dir)
     if (await fs.exists(absFilepath)) return
 
     await fs.mkdir(absFilepath, { recursive: true }).catch(console.error)
   }
 
   createDirSync(dir: string) {
-    const absFilepath = this._getAbsFilepath(dir)
+    const absFilepath = this.getAbsFilepath(dir)
     if (fs.existsSync(absFilepath)) return
 
     fs.mkdirSync(absFilepath, { recursive: true })
@@ -38,7 +38,7 @@ export class Storage {
   }
 
   async _read(filepath: string): Promise<string> {
-    const absFilepath = this._getAbsFilepath(filepath)
+    const absFilepath = this.getAbsFilepath(filepath)
 
     return await fs.readFile(absFilepath, { encoding: 'utf8' })
   }
@@ -50,19 +50,19 @@ export class Storage {
   }
 
   async exists(filepath: string): Promise<boolean> {
-    const absFilepath = this._getAbsFilepath(filepath)
+    const absFilepath = this.getAbsFilepath(filepath)
 
     return await fs.exists(absFilepath)
   }
 
   existsSync(filepath: string): boolean {
-    const absFilepath = this._getAbsFilepath(filepath)
+    const absFilepath = this.getAbsFilepath(filepath)
 
     return fs.existsSync(absFilepath)
   }
 
   async _write(filepath: string, data: any = ''): Promise<void> {
-    const absFilepath = this._getAbsFilepath(filepath)
+    const absFilepath = this.getAbsFilepath(filepath)
     const dir = path.dirname(filepath)
 
     await this.createDir(dir)
@@ -70,7 +70,7 @@ export class Storage {
   }
 
   _writeSync(filepath: string, data: any = '') {
-    const absFilepath = this._getAbsFilepath(filepath)
+    const absFilepath = this.getAbsFilepath(filepath)
     const dir = path.dirname(filepath)
 
     this.createDirSync(dir)
@@ -78,7 +78,7 @@ export class Storage {
   }
 
   async append(filepath: string, data: string = ''): Promise<void> {
-    const absFilepath = this._getAbsFilepath(filepath)
+    const absFilepath = this.getAbsFilepath(filepath)
 
     await fs.appendFile(absFilepath, data, { encoding: 'utf8' })
   }
@@ -96,14 +96,21 @@ export class Storage {
   }
 
   async saveFile(file: File): Promise<void> {
-    const absFilepath = this._getAbsFilepath(file.path())
+    const absFilepath = this.getAbsFilepath(file.path())
 
     await this.createDir(file.dirname())
     await fs.writeFile(absFilepath, file.content(), { encoding: 'utf8', flag: 'w' })
   }
 
+  static async copy(src: string, dest: string): Promise<void> {
+    const absSrc = path.resolve(src)
+    const absDest = path.resolve(dest)
+
+    await fs.copy(absSrc, absDest)
+  }
+
   async createStream(filepath: string): Promise<NodeJS.WriteStream> {
-    const absFilepath = this._getAbsFilepath(filepath)
+    const absFilepath = this.getAbsFilepath(filepath)
     const dir = path.dirname(filepath)
 
     await this.createDir(dir)
@@ -111,7 +118,7 @@ export class Storage {
     return fs.createWriteStream(absFilepath) as unknown as NodeJS.WriteStream
   }
 
-  _getAbsFilepath(string: string): string {
+  getAbsFilepath(string: string): string {
     if (/^(smb:\/\/|\\\\|\/\/)/i.test(string)) return string
 
     return path.isAbsolute(string) ? path.resolve(string) : path.join(this._rootDir, string)
