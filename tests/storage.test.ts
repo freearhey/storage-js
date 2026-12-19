@@ -119,10 +119,18 @@ describe('storage', () => {
   it('can return absolute filepath', async () => {
     const storage = new Storage(INPUT_DIR)
 
-    expect(storage._getAbsFilepath('/a.txt')).toEqual('/a.txt')
-    expect(storage._getAbsFilepath('a.txt')).toEqual(path.resolve(`${INPUT_DIR}/a.txt`))
-    expect(storage._getAbsFilepath('smb://server/a.txt')).toEqual('smb://server/a.txt')
-    expect(storage._getAbsFilepath('\\\\server\\a.txt')).toEqual('\\\\server\\a.txt')
-    expect(storage._getAbsFilepath('//server/a.txt')).toEqual('//server/a.txt')
+    expect(storage.getAbsFilepath('/a.txt')).toEqual('/a.txt')
+    expect(storage.getAbsFilepath('a.txt')).toEqual(path.resolve(`${INPUT_DIR}/a.txt`))
+    expect(storage.getAbsFilepath('smb://server/a.txt')).toEqual('smb://server/a.txt')
+    expect(storage.getAbsFilepath('\\\\server\\a.txt')).toEqual('\\\\server\\a.txt')
+    expect(storage.getAbsFilepath('//server/a.txt')).toEqual('//server/a.txt')
+  })
+
+  it('can copy file', async () => {
+    fs.emptyDirSync(OUTPUT_DIR)
+
+    await Storage.copy(`${INPUT_DIR}/a.txt`, `${OUTPUT_DIR}/d.txt`)
+
+    expect(fs.readFileSync(`${OUTPUT_DIR}/d.txt`, { encoding: 'utf8' })).toEqual('a')
   })
 })
